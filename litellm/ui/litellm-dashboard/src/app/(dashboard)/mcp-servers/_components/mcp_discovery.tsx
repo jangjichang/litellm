@@ -17,6 +17,7 @@ const CATEGORY_LABELS = new Map<string, ParseKeys>([
   ["Communication", "mcpServers.discovery.categories.communication"],
   ["Databases", "mcpServers.discovery.categories.databases"],
   ["Productivity", "mcpServers.discovery.categories.productivity"],
+  ["Google Workspace", "mcpServers.discovery.categories.googleWorkspace"],
   ["Search", "mcpServers.discovery.categories.search"],
   ["Web & Browser", "mcpServers.discovery.categories.webAndBrowser"],
   ["Cloud", "mcpServers.discovery.categories.cloud"],

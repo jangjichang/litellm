@@ -14468,7 +14468,8 @@
         "cloud": "云服务",
         "system": "系统",
         "finance": "金融",
-        "eCommerce": "电子商务"
+        "eCommerce": "电子商务",
+        "googleWorkspace": "Google Workspace"
       },
       "searchPlaceholder": "搜索服务器…",
       "errors": {
