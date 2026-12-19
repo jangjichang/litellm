@@ -41,6 +41,7 @@ const defaultProps = {
   onSelectServer: vi.fn(),
   onCustomServer: vi.fn(),
   onInstalled: vi.fn(),
+  availableAccessGroups: ["support"],
   accessToken: "tok",
 };
 
@@ -252,6 +253,7 @@ describe("MCPDiscovery", () => {
       vi.mocked(fetchDiscoverableMCPServers).mockResolvedValue({
         servers: [notion, linear, sentry, gitlab],
         categories: ["Productivity", "Developer Tools"],
+        proxy_base_url_configured: true,
       });
     });
 
@@ -269,7 +271,11 @@ describe("MCPDiscovery", () => {
       await userEvent.click(screen.getByRole("button", { name: "Add 2 servers" }));
 
       await waitFor(() => expect(defaultProps.onClose).toHaveBeenCalled());
-      expect(installMCPServers).toHaveBeenCalledExactlyOnceWith("tok", { servers: ["notion", "sentry"] });
+      expect(installMCPServers).toHaveBeenCalledExactlyOnceWith("tok", {
+        servers: ["notion", "sentry"],
+        access_groups: [],
+        allow_all_keys: false,
+      });
       expect(defaultProps.onInstalled).toHaveBeenCalledOnce();
       expect(defaultProps.onSelectServer).not.toHaveBeenCalled();
     });
@@ -316,11 +322,41 @@ describe("MCPDiscovery", () => {
       expect(screen.getByRole("button", { name: "Add 1 server" })).toBeEnabled();
     });
 
+    it("selects only the servers of a category that need no typing", async () => {
+      render(<MCPDiscovery {...defaultProps} />);
+      await userEvent.click(await screen.findByRole("button", { name: "Select all in Productivity" }));
+      expect(screen.getByRole("button", { name: "Add 2 servers" })).toBeInTheDocument();
+      expect(screen.getByRole("checkbox", { name: "Sentry" })).not.toBeChecked();
+      await userEvent.click(screen.getByRole("button", { name: "Clear Productivity" }));
+      expect(screen.queryByRole("button", { name: /^Add \d/ })).not.toBeInTheDocument();
+    });
+
     it("still opens the full form from Configure and from a self-hosted server", async () => {
       render(<MCPDiscovery {...defaultProps} />);
       await userEvent.click(await screen.findByRole("button", { name: "Configure Notion" }));
       await userEvent.click(screen.getByRole("button", { name: "GitLab" }));
       expect(defaultProps.onSelectServer.mock.calls).toEqual([[notion], [gitlab]]);
+    });
+
+    it("asks for a group before adding to access groups", async () => {
+      render(<MCPDiscovery {...defaultProps} />);
+      await tick("Notion");
+      await userEvent.click(screen.getByRole("radio", { name: "Access groups" }));
+      expect(screen.getByRole("button", { name: "Add 1 server" })).toBeDisabled();
+    });
+
+    it.each([
+      [true, 0],
+      [false, 1],
+    ])("warns about sign-in only when PROXY_BASE_URL is set: %s", async (configured, warnings) => {
+      vi.mocked(fetchDiscoverableMCPServers).mockResolvedValue({
+        servers: [notion],
+        categories: [],
+        proxy_base_url_configured: configured,
+      });
+      render(<MCPDiscovery {...defaultProps} />);
+      await tick("Notion");
+      expect(screen.queryAllByText(/PROXY_BASE_URL is not set/)).toHaveLength(warnings);
     });
   });
 });
