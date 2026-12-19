@@ -14786,6 +14786,7 @@
       "addCustomServer": "Add a custom server",
       "configure": "Configure",
       "configureServer": "Configure {{server}}",
+      "needsClient": "Client ID needed",
       "selectAll": "Select all",
       "selectCategory": "Select all in {{category}}",
       "clear": "Clear",
@@ -15192,6 +15193,10 @@
         "connected": "Connected",
         "update": "Update",
         "connect": "Connect"
+      },
+      "oauthClient": {
+        "missing": "Client ID needed",
+        "configHint": "Set client_id for this server in config.yaml"
       }
     },
     "userEnvVarsModal": {
