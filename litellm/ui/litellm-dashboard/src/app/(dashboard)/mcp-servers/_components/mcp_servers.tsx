@@ -482,6 +482,7 @@ const MCPServers: React.FC<MCPServerProps> = ({ accessToken, userRole, userID, i
         onClose={closeDiscovery}
         onSelectServer={openSetup}
         onCustomServer={() => openSetup(null)}
+        onInstalled={() => void refetch()}
         accessToken={accessToken}
       />
     );
